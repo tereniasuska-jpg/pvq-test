@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PVQ-RR S. Schwartza – Kwestionariusz i Wyniki</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,400&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1208;--paper:#f5f0e8;--cream:#ede6d6;--rule:#8b7355;
+  --accent:#5c3d1e;--light:#c9bda8;--gold:#b5872a;--blue:#1d4e89;
+  --red:#8b1a1a;--green:#2d6a4f;
+}
+body{background:#d4c9b5;font-family:'Source Serif 4',Georgia,serif;color:var(--ink);padding:20px;min-height:100vh}
+.page{max-width:920px;margin:0 auto}
+
+/* MAIN TABS */
+.main-tabs{display:flex;gap:0;margin-bottom:0}
+.main-tab{flex:1;padding:13px 8px;border:2px solid var(--accent);border-bottom:none;
+  background:var(--cream);color:var(--accent);font-family:'Source Serif 4',serif;
+  font-size:13px;font-weight:600;cursor:pointer;letter-spacing:.04em;transition:all .15s}
+.main-tab.active{background:var(--accent);color:var(--paper)}
+.main-tab:hover:not(.active){background:var(--rule);color:var(--paper)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* CARD */
+.card{background:var(--paper);box-shadow:0 4px 24px rgba(0,0,0,.2);padding:36px 44px 44px;border:1px solid var(--light)}
+
+/* VERSION ROW */
+.version-row{display:flex;gap:10px;justify-content:center;margin-bottom:22px}
+.ver-btn{padding:9px 28px;border:2px solid var(--accent);background:var(--paper);color:var(--accent);
+  font-family:'Source Serif 4',serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.ver-btn.active,.ver-btn:hover{background:var(--accent);color:var(--paper)}
+
+/* QUESTIONNAIRE */
+.doc-title{font-family:'IM Fell English',Georgia,serif;font-size:20px;font-weight:400;text-align:center;letter-spacing:.02em;line-height:1.3}
+.doc-subtitle{font-size:12px;text-align:center;margin-top:3px;font-style:italic;color:#5a4a35}
+.hdr-line{border-bottom:1.5px solid var(--ink);margin:18px 0 6px;padding-bottom:4px;font-size:12.5px;display:flex;gap:32px}
+.dots{flex:1;border-bottom:1px dotted var(--ink);min-width:100px;margin-bottom:2px}
+.instr{font-size:12.5px;line-height:1.55;margin:14px 0 10px;text-align:justify}
+.scale-blk{margin:14px 0}
+.scale-ttl{font-size:13px;font-weight:600;text-align:center;margin-bottom:6px;font-family:'IM Fell English',serif}
+.scale-lst{list-style:none;font-size:12px;line-height:1.7;text-align:center}
+
+.q-tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}
+.q-tbl th{border:1px solid var(--ink);text-align:center;width:32px;padding:4px 2px;font-size:13px;font-weight:600;background:var(--cream)}
+.q-tbl th.qc{text-align:left;width:auto;padding:4px 8px}
+.q-tbl td{border:1px solid var(--ink);padding:5px 8px;line-height:1.4;vertical-align:middle}
+.q-tbl td.rc{text-align:center;padding:4px 2px;vertical-align:middle}
+.q-tbl tr:nth-child(even) td{background:var(--cream)}
+.q-tbl tr:nth-child(odd) td{background:var(--paper)}
+.q-tbl tr.answered td{background:#eef5ee!important}
+.q-tbl tr.answered td:first-child{border-left:3px solid var(--green)}
+.q-tbl input[type="radio"]{display:none}
+.q-tbl label{display:inline-block;width:20px;height:20px;border:1.5px solid var(--light);cursor:pointer;position:relative;transition:background .1s}
+.q-tbl input[type="radio"]:checked+label{background:var(--accent);border-color:var(--accent)}
+.q-tbl input[type="radio"]:checked+label::after{content:'X';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--paper);font-size:11px;font-weight:700;font-family:'IM Fell English',serif}
+
+.pg-brk{border-top:2px solid var(--rule);margin:36px 0 28px;position:relative}
+.pg-brk::after{content:'— strona 2 —';position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--paper);padding:0 12px;font-size:11px;color:var(--rule);font-style:italic}
+
+.prog-wrap{height:6px;background:var(--light);border-radius:3px;margin:16px 0 4px;overflow:hidden}
+.prog-bar{height:100%;background:var(--green);border-radius:3px;transition:width .3s}
+.prog-lbl{font-size:11px;color:var(--rule);text-align:right;margin-bottom:10px}
+
+.submit-area{text-align:center;margin-top:28px;padding-top:20px;border-top:1.5px solid var(--light)}
+.btn-submit{padding:14px 48px;background:var(--green);color:var(--paper);border:none;
+  font-family:'Source Serif 4',serif;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:.05em;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);transition:all .2s}
+.btn-submit:hover{background:#1f5a3f;transform:translateY(-1px)}
+.incomplete-msg{color:var(--red);font-size:12px;margin-top:8px;display:none}
+
+/* RESULTS */
+.sec-ttl{font-family:'IM Fell English',serif;font-size:16px;margin:24px 0 10px;padding-bottom:4px;border-bottom:1px solid var(--rule);color:var(--accent)}
+.res-ttl{font-family:'IM Fell English',serif;font-size:20px;text-align:center;margin-bottom:18px;padding-bottom:8px;border-bottom:1.5px solid var(--rule)}
+
+.ho-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+@media(max-width:600px){.ho-grid{grid-template-columns:1fr 1fr}}
+.ho-card{padding:14px;text-align:center;color:var(--paper);border-radius:2px}
+.ho-card.st{background:#2d6a4f}.ho-card.co{background:#1d4e89}
+.ho-card.se{background:#8b1a1a}.ho-card.op{background:#b5872a}
+.ho-nm{font-size:10px;font-weight:600;letter-spacing:.04em;margin-bottom:4px}
+.ho-sc{font-size:22px;font-weight:600;font-family:'IM Fell English',serif}
+.ho-ct{font-size:10px;opacity:.85;margin-top:2px}
+
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+@media(max-width:600px){.res-grid{grid-template-columns:1fr}}
+.v-card{padding:11px 13px;border:1px solid var(--light);border-left:4px solid var(--rule);background:var(--paper)}
+.v-card.self-trans{border-left-color:#2d6a4f}
+.v-card.conservation{border-left-color:#1d4e89}
+.v-card.self-enh{border-left-color:#8b1a1a}
+.v-card.openness{border-left-color:#b5872a}
+.v-card.crosscut{border-left-color:#7b4f8a}
+.vn{font-size:12.5px;font-weight:600;margin-bottom:1px}
+.vc{font-size:10px;color:var(--rule);font-style:italic}
+.vb-w{height:9px;background:var(--cream);border-radius:2px;margin:5px 0 3px;overflow:hidden}
+.vb{height:100%;border-radius:2px;transition:width .6s}
+.vs{font-size:15px;font-weight:600}
+
+.rank-lst{list-style:none}
+.rank-lst li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--light);font-size:13px}
+.rn{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--paper);flex-shrink:0}
+.rk1{background:#b8860b}.rk2{background:#888}.rk3{background:#a0522d}
+
+.note-box{background:var(--cream);border:1px solid var(--light);border-left:3px solid var(--gold);padding:12px 16px;font-size:12px;line-height:1.6;margin-top:14px}
+.calc-intro{font-size:13px;line-height:1.6;margin-bottom:14px;padding:13px 17px;background:var(--cream);border-left:3px solid var(--accent)}
+
+/* KEY TABLE */
+.key-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px}
+.key-tbl th{background:var(--accent);color:var(--paper);padding:7px 10px;text-align:left;font-weight:600;letter-spacing:.03em}
+.key-tbl td{padding:6px 10px;border-bottom:1px solid var(--light);vertical-align:top;line-height:1.5}
+.key-tbl tr:nth-child(even) td{background:var(--cream)}
+.kod{font-family:monospace;font-size:11px;color:var(--rule)}
+.ic{color:var(--blue);font-weight:600}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{padding:10px 24px;font-family:'Source Serif 4',serif;font-size:13px;font-weight:600;cursor:pointer;border:2px solid var(--accent);letter-spacing:.04em;transition:all .15s}
+.btn-p{background:var(--accent);color:var(--paper)}.btn-s{background:transparent;color:var(--accent)}
+.btn:hover{opacity:.8}
+
+@media print{
+  body{background:white;padding:0}.page{max-width:100%}.card{box-shadow:none;padding:20px}
+  .main-tabs,.version-row,.prog-wrap,.prog-lbl,.submit-area,.btn-row{display:none!important}
+  .tab-panel{display:block!important}
+  .pg-brk{page-break-before:always;border:none}.pg-brk::after{display:none}
+  #panel-wyniki{page-break-before:always}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="main-tabs">
+  <button class="main-tab active" onclick="goTab('kwestionariusz',this)">📝 Kwestionariusz</button>
+  <button class="main-tab" onclick="goTab('wyniki',this)">📊 Wyniki</button>
+  <button class="main-tab" onclick="goTab('klucz',this)">📋 Klucz</button>
+  <button class="main-tab" onclick="goTab('interpretacja',this)">📖 Interpretacja</button>
+</div>
+
+<!-- ══ TAB 1: KWESTIONARIUSZ ══ -->
+<div id="panel-kwestionariusz" class="tab-panel active">
+<div class="card">
+
+  <div class="version-row">
+    <button class="ver-btn active" onclick="setVer('m',this)">PVQ-RR-m (wersja męska)</button>
+    <button class="ver-btn" onclick="setVer('f',this)">PVQ-R4-f (wersja żeńska)</button>
+  </div>
+
+  <div id="tm">
+    <div class="doc-title">Kwestionariusz PVQ-RR-m S. Schwartza</div>
+    <div class="doc-subtitle">(polska adaptacja: J. Cieciuch, 2013)</div>
+  </div>
+  <div id="tf" style="display:none">
+    <div class="doc-title">Kwestionariusz PVQ-R4-f S. Schwartza</div>
+    <div class="doc-subtitle">(polska adaptacja: J. Cieciuch, 2013)</div>
+  </div>
+
+  <div class="hdr-line" style="margin-top:18px">
+    <span>Płeć:&nbsp;<span class="dots"></span></span>
+    <span>Wiek:&nbsp;<span class="dots"></span></span>
+  </div>
+
+  <p class="instr">Poniżej pokrótce zostaną scharakteryzowani niektórzy ludzie. Przeczytaj każdy opis i zastanów się, na ile przedstawiony człowiek <strong>jest lub nie jest podobny do Ciebie</strong>. Następnie zaznacz „X" w okienku, które określa stopień podobieństwa między opisanym człowiekiem a Tobą.</p>
+
+  <div class="scale-blk">
+    <div class="scale-ttl">W jakim stopniu ten człowiek jest podobny do Ciebie?</div>
+    <ul class="scale-lst">
+      <li>1 – zupełnie niepodobny do mnie</li><li>2 – niepodobny do mnie</li>
+      <li>3 – trochę podobny do mnie</li><li>4 – średnio podobny do mnie</li>
+      <li>5 – podobny do mnie</li><li>6 – bardzo podobny do mnie</li>
+    </ul>
+  </div>
+
+  <div class="prog-wrap"><div class="prog-bar" id="pbar" style="width:0%"></div></div>
+  <div class="prog-lbl" id="plbl">Odpowiedziano: 0 / 59</div>
+
+  <table class="q-tbl"><thead><tr><th class="qc"></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody id="tb1"></tbody></table>
+
+  <div class="pg-brk"></div>
+  <div class="scale-blk">
+    <div class="scale-ttl">W jakim stopniu ten człowiek jest podobny do Ciebie?</div>
+    <ul class="scale-lst">
+      <li>1 – zupełnie niepodobny do mnie</li><li>2 – niepodobny do mnie</li>
+      <li>3 – trochę podobny do mnie</li><li>4 – średnio podobny do mnie</li>
+      <li>5 – podobny do mnie</li><li>6 – bardzo podobny do mnie</li>
+    </ul>
+  </div>
+  <table class="q-tbl"><thead><tr><th class="qc"></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody id="tb2"></tbody></table>
+
+  <div class="submit-area">
+    <button class="btn-submit" id="bsub" onclick="doSubmit()">▶ Oblicz moje wyniki</button>
+    <div class="incomplete-msg" id="imsg">⚠ Proszę odpowiedzieć na wszystkie pytania przed obliczeniem wyników.</div>
+    <p style="font-size:11px;color:var(--rule);margin-top:10px">Odpowiedzi są przetwarzane lokalnie – żadne dane nie są wysyłane do internetu.</p>
+  </div>
+
+</div>
+</div>
+
+<!-- ══ TAB 2: WYNIKI ══ -->
+<div id="panel-wyniki" class="tab-panel">
+<div class="card">
+  <div id="we" style="text-align:center;padding:60px 20px;color:var(--rule)">
+    <div style="font-size:48px;margin-bottom:16px">📝</div>
+    <div style="font-size:15px;font-family:'IM Fell English',serif">Wypełnij kwestionariusz, aby zobaczyć wyniki.</div>
+    <div style="font-size:12px;margin-top:8px">Przejdź do zakładki <strong>Kwestionariusz</strong> i odpowiedz na wszystkie pytania.</div>
+  </div>
+  <div id="wc" style="display:none">
+    <div class="res-ttl">Twoje wyniki PVQ-RR</div>
+    <div style="font-size:11px;text-align:right;color:var(--rule);margin-bottom:4px">Średnia ogólna (57 pyt.): <strong id="gmd">–</strong></div>
+    <div class="sec-ttl">4 wymiary wyższego rzędu</div>
+    <div class="ho-grid" id="hog"></div>
+    <div class="sec-ttl">19 wartości szczegółowych</div>
+    <div class="res-grid" id="rg"></div>
+    <div class="sec-ttl">Ranking od najważniejszej wartości</div>
+    <ol class="rank-lst" id="rl"></ol>
+    <div class="note-box">
+      <strong>Wynik surowy</strong> = średnia z 3 pytań (skala 1–6).<br>
+      <strong>Wynik centrowany</strong> (cent) = wynik surowy minus średnia wszystkich Twoich odpowiedzi. Wartości dodatnie = relatywnie ważniejsze dla Ciebie; ujemne = relatywnie mniej ważne.
+    </div>
+    <div class="btn-row" style="margin-top:20px">
+      <button class="btn btn-p" onclick="window.print()">🖨 Drukuj wyniki</button>
+      <button class="btn btn-s" onclick="goTabByName('kwestionariusz')">↩ Wróć do kwestionariusza</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══ TAB 3: KLUCZ ══ -->
+<div id="panel-klucz" class="tab-panel">
+<div class="card">
+  <div class="doc-title">Klucz do Kwestionariusza PVQ-RR</div>
+  <div class="doc-subtitle" style="margin-bottom:20px">Schwartz &amp; Cieciuch (2022) · 19 wartości · 57 pozycji</div>
+  <div class="calc-intro">
+    <strong>Jak obliczać wynik?</strong> Dla każdej wartości oblicz <strong>średnią</strong> odpowiedzi z podanych pytań (1–6). Wynik centrowany = wynik surowy − średnia ze wszystkich 57 odpowiedzi danej osoby.
+  </div>
+  <table class="key-tbl">
+    <thead><tr><th style="width:140px">Wymiar wyższego rzędu</th><th style="width:180px">Wartość (PL)</th><th style="width:50px">Kod</th><th>Definicja</th><th style="width:90px">Nr pytań</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="5" style="background:#e8f5ee;font-weight:600;color:#2d6a4f;text-align:center;font-size:11px;vertical-align:middle">PRZEKRACZANIE SIEBIE<br><em style="font-weight:400;font-size:10px">(Self-Transcendence)</em></td>
+        <td>Życzliwość – niezawodność</td><td class="kod">BED</td><td>Bycie niezawodnym i godnym zaufania dla bliskich</td><td class="ic">11, 27, 55</td></tr>
+      <tr><td>Życzliwość – troska</td><td class="kod">BEC</td><td>Zaangażowanie w dobrobyt bliskich osób</td><td class="ic">25, 47, 57</td></tr>
+      <tr><td>Uniwersalizm – tolerancja</td><td class="kod">UNT</td><td>Akceptacja i rozumienie osób różniących się od nas</td><td class="ic">14, 34, 57</td></tr>
+      <tr><td>Uniwersalizm – troska</td><td class="kod">UNC</td><td>Równość, sprawiedliwość i ochrona wszystkich ludzi</td><td class="ic">5, 37, 52</td></tr>
+      <tr><td>Uniwersalizm – przyroda</td><td class="kod">UNN</td><td>Ochrona środowiska naturalnego</td><td class="ic">8, 21, 45</td></tr>
+      <tr><td rowspan="6" style="background:#e8eef5;font-weight:600;color:#1d4e89;text-align:center;font-size:11px;vertical-align:middle">ZACHOWAWCZOŚĆ<br><em style="font-weight:400;font-size:10px">(Conservation)</em></td>
+        <td>Konformizm – interpersonalny</td><td class="kod">COI</td><td>Unikanie denerwowania i krzywdzenia innych</td><td class="ic">4, 22, 51</td></tr>
+      <tr><td>Konformizm – reguły</td><td class="kod">COR</td><td>Przestrzeganie reguł, praw i formalnych zobowiązań</td><td class="ic">15, 31, 42</td></tr>
+      <tr><td>Tradycja</td><td class="kod">TR</td><td>Pielęgnowanie tradycji kulturowych, rodzinnych lub religijnych</td><td class="ic">18, 33, 40</td></tr>
+      <tr><td>Bezpieczeństwo – społeczne</td><td class="kod">SES</td><td>Bezpieczeństwo i stabilność w szerszym społeczeństwie</td><td class="ic">2, 35, 50</td></tr>
+      <tr><td>Bezpieczeństwo – osobiste</td><td class="kod">SEP</td><td>Bezpieczeństwo w najbliższym otoczeniu</td><td class="ic">13, 26, 53</td></tr>
+      <tr><td>Twarz (wizerunek)</td><td class="kod">FAC</td><td>Dbałość o publiczny wizerunek i unikanie upokorzenia</td><td class="ic">9, 24, 49</td></tr>
+      <tr><td rowspan="4" style="background:#f5e8e8;font-weight:600;color:#8b1a1a;text-align:center;font-size:11px;vertical-align:middle">UMACNIANIE SIEBIE<br><em style="font-weight:400;font-size:10px">(Self-Enhancement)</em></td>
+        <td>Władza – zasoby</td><td class="kod">POR</td><td>Władza przez kontrolę nad zasobami materialnymi</td><td class="ic">12, 20, 44</td></tr>
+      <tr><td>Władza – dominacja</td><td class="kod">POD</td><td>Władza przez sprawowanie kontroli nad ludźmi</td><td class="ic">6, 29, 41</td></tr>
+      <tr><td>Osiągnięcia</td><td class="kod">AC</td><td>Osobisty sukces przez demonstrowanie kompetencji</td><td class="ic">17, 32, 48</td></tr>
+      <tr><td>Hedonizm *</td><td class="kod">HE</td><td>Przyjemność i zmysłowa gratyfikacja dla siebie</td><td class="ic">3, 36, 46</td></tr>
+      <tr><td rowspan="3" style="background:#fdf3e3;font-weight:600;color:#b5872a;text-align:center;font-size:11px;vertical-align:middle">OTWARTOŚĆ NA ZMIANY<br><em style="font-weight:400;font-size:10px">(Openness to Change)</em></td>
+        <td>Stymulacja</td><td class="kod">ST</td><td>Ekscytacja, nowość i wyzwanie w życiu</td><td class="ic">10, 28, 43</td></tr>
+      <tr><td>Kierowanie sobą – działanie</td><td class="kod">SDA</td><td>Wolność w decydowaniu o własnych działaniach</td><td class="ic">16, 30, 56</td></tr>
+      <tr><td>Kierowanie sobą – myślenie</td><td class="kod">SDT</td><td>Wolność w rozwijaniu własnych poglądów i zdolności</td><td class="ic">1, 23, 39</td></tr>
+      <tr><td style="background:#f2ecf7;font-weight:600;color:#7b4f8a;text-align:center;font-size:11px">PRZEKROJOWE</td>
+        <td>Pokora</td><td class="kod">HUM</td><td>Uznawanie własnej nieistotności w szerszym schemacie</td><td class="ic">7, 38, 54</td></tr>
+    </tbody>
+  </table>
+  <div class="note-box">
+    * Hedonizm leży na granicy Otwartości na Zmiany i Umacniania Siebie. Pokora – na granicy Zachowawczości i Przekraczania Siebie.<br><br>
+    <strong>Źródło:</strong> Schwartz, S.H. &amp; Cieciuch, J. (2022). <em>Assessment, 29</em>(5), 1005–1019. &nbsp;
+    <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9131418/" target="_blank" style="color:var(--accent)">→ pełny tekst (otwarty dostęp)</a>
+  </div>
+</div>
+</div>
+
+<!-- ══ TAB 4: INTERPRETACJA ══ -->
+<div id="panel-interpretacja" class="tab-panel">
+<div class="card">
+  <div class="doc-title">Jak interpretować wyniki PVQ-RR?</div>
+  <div class="doc-subtitle" style="margin-bottom:20px">Teoria wartości Schwartza – przewodnik po polsku</div>
+
+  <div class="sec-ttl">Model kołowy wartości</div>
+  <p style="font-size:13px;line-height:1.7;margin-bottom:14px">
+    Schwartz zakłada, że 19 wartości tworzy <strong>koło motywacyjne</strong>. Wartości sąsiadujące są zgodne (można je realizować razem), a wartości po przeciwnych stronach koła są w konflikcie. Dwa główne wymiary:
+  </p>
+  <p style="font-size:13px;line-height:1.7;margin-bottom:18px">
+    <strong>Otwartość na zmiany ↔ Zachowawczość:</strong> Autonomia i nowość kontra stabilność i tradycja.<br>
+    <strong>Przekraczanie siebie ↔ Umacnianie siebie:</strong> Dobro innych kontra własny sukces i dominacja.
+  </p>
+
+  <div class="ho-grid" style="margin-bottom:24px">
+    <div class="ho-card st"><div class="ho-nm">PRZEKRACZANIE SIEBIE</div><div style="font-size:10px;margin-top:4px">Życzliwość, Uniwersalizm<br><em>Dobro innych i natury</em></div></div>
+    <div class="ho-card co"><div class="ho-nm">ZACHOWAWCZOŚĆ</div><div style="font-size:10px;margin-top:4px">Konformizm, Tradycja,<br>Bezpieczeństwo, Twarz</div></div>
+    <div class="ho-card se"><div class="ho-nm">UMACNIANIE SIEBIE</div><div style="font-size:10px;margin-top:4px">Władza, Osiągnięcia,<br>Hedonizm</div></div>
+    <div class="ho-card op"><div class="ho-nm">OTWARTOŚĆ NA ZMIANY</div><div style="font-size:10px;margin-top:4px">Stymulacja,<br>Kierowanie sobą</div></div>
+  </div>
+
+  <div class="sec-ttl">Skala wyników surowych</div>
+  <table class="key-tbl">
+    <thead><tr><th>Wynik surowy</th><th>Interpretacja</th></tr></thead>
+    <tbody>
+      <tr><td><strong>5,5 – 6,0</strong></td><td>Wartość kluczowa – silny motyw w życiu tej osoby</td></tr>
+      <tr><td><strong>4,5 – 5,4</strong></td><td>Wartość wyraźnie ważna – regularnie wpływa na decyzje</td></tr>
+      <tr><td><strong>3,5 – 4,4</strong></td><td>Wartość umiarkowanie ważna</td></tr>
+      <tr><td><strong>2,5 – 3,4</strong></td><td>Wartość mało ważna</td></tr>
+      <tr><td><strong>1,0 – 2,4</strong></td><td>Wartość praktycznie nieistotna lub odrzucana</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sec-ttl">Centrowanie – dlaczego jest ważne?</div>
+  <div class="calc-intro">
+    Różne osoby mają tendencję do zaznaczania ogólnie wyższych lub niższych wartości. Dlatego przy porównaniach między osobami stosuje się <strong>wyniki centrowane</strong>:<br><br>
+    <code>Wynik centrowany = wynik surowy − średnia wszystkich 57 odpowiedzi danej osoby</code><br><br>
+    Wynik centrowany <strong>dodatni</strong> → wartość relatywnie ważna dla tej osoby.<br>
+    Wynik centrowany <strong>ujemny</strong> → wartość relatywnie mniej ważna.
+  </div>
+
+  <div class="sec-ttl">Ograniczenia</div>
+  <div class="note-box">
+    • PVQ-RR mierzy wartości <em>deklaratywne</em> – nie zawsze pokrywają się z tym, co faktycznie kieruje zachowaniem.<br>
+    • Narzędzie nie jest przeznaczone do diagnozy klinicznej.<br>
+    • Polska wersja zawiera 59 pytań (57 + 2 dodatkowe pytania adaptacyjne). Kalkulator używa 57 pytań zgodnych z oryginalnym kluczem.
+  </div>
+</div>
+</div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// PYTANIA
+// ─────────────────────────────────────────────
+const QM=[
+"Jest dla niego ważne, aby być niezależnym w kształtowaniu swoich poglądów.",
+"Jest dla niego ważne, aby jego kraj był bezpieczny i stabilny.",
+"Jest dla niego ważne, aby przyjemnie spędzać czas.",
+"Jest dla niego ważne, aby unikać irytowania innych.",
+"Jest dla niego ważne, aby słabi i bezbronni ludzie w społeczeństwie byli chronieni.",
+"Jest dla niego ważne, aby ludzie robili wszystko, cokolwiek im nakaże.",
+"Jest dla niego ważne, aby nigdy nie myśleć, że zasługuje na coś więcej niż inni ludzie.",
+"Jest dla niego ważne, aby troszczyć się o przyrodę.",
+"Jest dla niego ważne, aby nikt go nigdy nie upokorzył.",
+"Jest dla niego ważne, aby ciągle robić coś innego.",
+"Jest dla niego ważne, aby troszczyć się o bliskie mu osoby.",
+"Jest dla niego ważna siła, którą mogą dać pieniądze.",
+"Jest dla niego bardzo ważne, aby unikać chorób i chronić swoje zdrowie.",
+"Jest dla niego ważne, aby być tolerancyjnym w stosunku do wszystkich rodzajów ludzi i grup.",
+"Jest dla niego ważne, aby nigdy nie naruszać reguł lub regulaminu.",
+"Jest dla niego ważne, aby samemu podejmować decyzje dotyczące swojego życia.",
+"Jest dla niego ważne, aby mieć w życiu ambicje.",
+"Jest dla niego ważne, aby podtrzymywać tradycyjne wartości i sposoby myślenia.",
+"Jest dla niego ważne, aby ludzie, których zna, mieli do niego pełne zaufanie.",
+"Jest dla niego ważne, aby być bogatym.",
+"Jest dla niego ważne, aby brać udział w działaniach na rzecz ochrony przyrody.",
+"Jest dla niego ważne, aby nigdy nikogo nie denerwować.",
+"Jest dla niego ważne, aby samemu kształtować swoje opinie na różne tematy.",
+"Jest dla niego ważna ochrona jego publicznego wizerunku.",
+"Jest dla niego bardzo ważne, by pomagać drogim mu osobom.",
+"Jest dla niego ważne osobiste bezpieczeństwo i brak zagrożeń.",
+"Jest dla niego ważne, aby być niezawodnym i godnym zaufania przyjacielem.",
+"Jest dla niego ważne, aby podejmować ryzyko, które sprawia, że życie jest bardziej ekscytujące.",
+"Jest dla niego ważne, aby mieć władzę, która sprawia, że ludzie robią to, co on chce.",
+"Jest dla niego ważne, aby być niezależnym w planowaniu swoich działań.",
+"Jest dla niego ważne, aby postępować zgodnie z regułami, nawet gdy nikt tego nie widzi.",
+"Jest dla niego ważne, aby odnieść dużo sukcesów.",
+"Jest dla niego ważne, aby przestrzegać obyczajów swojej rodziny lub obyczajów religii.",
+"Jest dla niego ważne, aby słuchać i rozumieć ludzi, którzy się od niego różnią.",
+"Jest dla niego ważne, aby państwo było silne i mogło bronić swoich obywateli.",
+"Jest dla niego ważne, aby czerpać z życia przyjemności.",
+"Jest dla niego ważne, aby każdy człowiek na świecie miał równe szanse w życiu.",
+"Jest dla niego ważne, aby być skromnym człowiekiem.",
+"Jest dla niego ważne, aby samemu dojść do zrozumienia różnych rzeczy.",
+"Jest dla niego ważne, aby szanować tradycyjne zwyczaje swojej kultury.",
+"Jest dla niego ważne, aby być tym, kto mówi innym, co mają robić.",
+"Jest dla niego ważne, aby przestrzegać wszystkich przepisów prawnych.",
+"Jest dla niego ważne, aby doświadczać wszelkich nowych przeżyć.",
+"Jest dla niego ważne, aby posiadać drogie rzeczy, które świadczą o jego bogactwie.",
+"Jest dla niego ważne, aby chronić środowisko naturalne przed zniszczeniem lub zanieczyszczeniem.",
+"Jest dla niego ważne, aby dobrze się bawić w każdej sytuacji.",
+"Jest dla niego ważne, aby zajmować się każdą potrzebą drogich mu osób.",
+"Jest dla niego ważne, aby ludzie docenili jego osiągnięcia.",
+"Jest dla niego ważne, aby nigdy nie zostać poniżonym.",
+"Jest dla niego ważne, aby jego kraj mógł obronić się przed wszystkimi zagrożeniami.",
+"Jest dla niego ważne, aby nigdy nikogo nie rozgniewać.",
+"Jest dla niego ważne, aby wszyscy byli traktowani sprawiedliwie, nawet ci, których nie zna.",
+"Jest dla niego ważne, aby unikać wszystkiego, co jest niebezpieczne.",
+"Jest dla niego ważne, aby być zadowolonym z tego, co posiada, i nie chcieć niczego więcej.",
+"Jest dla niego ważne, aby wszyscy jego przyjaciele i rodzina mogli na nim całkowicie polegać.",
+"Jest dla niego ważne, aby być wolnym w wyborze tego, co robi.",
+"Jest dla niego ważne, aby akceptować ludzi, nawet gdy się z nimi nie zgadza.",
+"Jest dla niego ważne, aby wiele w życiu zdobyć.",
+"Jest dla niego ważne, aby po swojemu zrozumieć różne rzeczy."
+];
+
+const QF=[
+"Jest dla niej ważne, aby być niezależną w kształtowaniu swoich poglądów.",
+"Jest dla niej ważne, aby jej kraj był bezpieczny i stabilny.",
+"Jest dla niej ważne, aby przyjemnie spędzać czas.",
+"Jest dla niej ważne, aby unikać irytowania innych.",
+"Jest dla niej ważne, aby słabi i bezbronni ludzie w społeczeństwie byli chronieni.",
+"Jest dla niej ważne, aby ludzie robili wszystko, cokolwiek im nakaże.",
+"Jest dla niej ważne, aby nigdy nie myśleć, że zasługuje na coś więcej niż inni ludzie.",
+"Jest dla niej ważne, aby troszczyć się o przyrodę.",
+"Jest dla niej ważne, aby nikt jej nigdy nie upokorzył.",
+"Jest dla niej ważne, aby ciągle robić coś innego.",
+"Jest dla niej ważne, aby troszczyć się o bliskie jej osoby.",
+"Jest dla niej ważna siła, którą mogą dać pieniądze.",
+"Jest dla niej bardzo ważne, aby unikać chorób i chronić swoje zdrowie.",
+"Jest dla niej ważne, aby być tolerancyjną w stosunku do wszystkich rodzajów ludzi i grup.",
+"Jest dla niej ważne, aby nigdy nie naruszać reguł lub regulaminu.",
+"Jest dla niej ważne, aby samej podejmować decyzje dotyczące swojego życia.",
+"Jest dla niej ważne, aby mieć w życiu ambicje.",
+"Jest dla niej ważne, aby podtrzymywać tradycyjne wartości i sposoby myślenia.",
+"Jest dla niej ważne, aby ludzie, których zna, mieli do niej pełne zaufanie.",
+"Jest dla niej ważne, aby być bogatą.",
+"Jest dla niej ważne, aby brać udział w działaniach na rzecz ochrony przyrody.",
+"Jest dla niej ważne, aby nigdy nikogo nie denerwować.",
+"Jest dla niej ważne, aby sama kształtowała swoje opinie na różne tematy.",
+"Jest dla niej ważna ochrona jej publicznego wizerunku.",
+"Jest dla niej bardzo ważne, by pomagać drogim jej osobom.",
+"Jest dla niej ważne osobiste bezpieczeństwo i brak zagrożeń.",
+"Jest dla niej ważne, aby być niezawodną i godną zaufania przyjaciółką.",
+"Jest dla niej ważne, aby podejmować ryzyko, które sprawia, że życie jest bardziej ekscytujące.",
+"Jest dla niej ważne, aby mieć władzę, która sprawia, że ludzie robią to, co ona chce.",
+"Jest dla niej ważne, aby być niezależną w planowaniu swoich działań.",
+"Jest dla niej ważne, aby postępować zgodnie z regułami, nawet gdy nikt tego nie widzi.",
+"Jest dla niej ważne, aby odnieść dużo sukcesów.",
+"Jest dla niej ważne, aby przestrzegać obyczajów swojej rodziny lub obyczajów religii.",
+"Jest dla niej ważne, aby słuchać i rozumieć ludzi, którzy się od niej różnią.",
+"Jest dla niej ważne, aby państwo było silne i mogło bronić swoich obywateli.",
+"Jest dla niej ważne, aby czerpać z życia przyjemności.",
+"Jest dla niej ważne, aby każdy człowiek na świecie miał równe szanse w życiu.",
+"Jest dla niej ważne, aby być skromnym człowiekiem.",
+"Jest dla niej ważne, aby samej dojść do zrozumienia różnych rzeczy.",
+"Jest dla niej ważne, aby szanować tradycyjne zwyczaje swojej kultury.",
+"Jest dla niej ważne, aby być tą, kto mówi innym, co mają robić.",
+"Jest dla niej ważne, aby przestrzegać wszystkich przepisów prawnych.",
+"Jest dla niej ważne, aby doświadczać wszelkich nowych przeżyć.",
+"Jest dla niej ważne, aby posiadać drogie rzeczy, które świadczą o jej bogactwie.",
+"Jest dla niej ważne, aby chronić środowisko naturalne przed zniszczeniem lub zanieczyszczeniem.",
+"Jest dla niej ważne, aby dobrze się bawić w każdej sytuacji.",
+"Jest dla niej ważne, aby zajmować się każdą potrzebą drogich jej osób.",
+"Jest dla niej ważne, aby ludzie docenili jej osiągnięcia.",
+"Jest dla niej ważne, aby nigdy nie zostać poniżoną.",
+"Jest dla niej ważne, aby jej kraj mógł obronić się przed wszystkimi zagrożeniami.",
+"Jest dla niej ważne, aby nigdy nikogo nie rozgniewać.",
+"Jest dla niej ważne, aby wszyscy byli traktowani sprawiedliwie, nawet ci, których nie zna.",
+"Jest dla niej ważne, aby unikać wszystkiego, co jest niebezpieczne.",
+"Jest dla niej ważne, aby być zadowoloną z tego, co posiada, i nie chcieć niczego więcej.",
+"Jest dla niej ważne, aby wszyscy jej przyjaciele i rodzina mogli na niej całkowicie polegać.",
+"Jest dla niej ważne, aby być wolną w wyborze tego, co robi.",
+"Jest dla niej ważne, aby akceptować ludzi, nawet gdy się z nimi nie zgadza.",
+"Jest dla niej ważne, aby wiele w życiu zdobyć.",
+"Jest dla niej ważne, aby po swojemu zrozumieć różne rzeczy."
+];
+
+// ─────────────────────────────────────────────
+// SCORING KEY
+// ─────────────────────────────────────────────
+const SK={
+  SDT:{name:'Kierowanie sobą – myślenie',   code:'SDT',items:[1,23,39], h:'openness'},
+  SDA:{name:'Kierowanie sobą – działanie',  code:'SDA',items:[16,30,56],h:'openness'},
+  ST: {name:'Stymulacja',                   code:'ST', items:[10,28,43],h:'openness'},
+  HE: {name:'Hedonizm',                     code:'HE', items:[3,36,46], h:'self-enh'},
+  AC: {name:'Osiągnięcia',                  code:'AC', items:[17,32,48],h:'self-enh'},
+  POD:{name:'Władza – dominacja',           code:'POD',items:[6,29,41], h:'self-enh'},
+  POR:{name:'Władza – zasoby',              code:'POR',items:[12,20,44],h:'self-enh'},
+  FAC:{name:'Twarz (wizerunek)',             code:'FAC',items:[9,24,49], h:'conservation'},
+  SEP:{name:'Bezpieczeństwo – osobiste',     code:'SEP',items:[13,26,53],h:'conservation'},
+  SES:{name:'Bezpieczeństwo – społeczne',    code:'SES',items:[2,35,50], h:'conservation'},
+  COR:{name:'Konformizm – reguły',          code:'COR',items:[15,31,42],h:'conservation'},
+  COI:{name:'Konformizm – interpersonalny', code:'COI',items:[4,22,51], h:'conservation'},
+  TR: {name:'Tradycja',                     code:'TR', items:[18,33,40],h:'conservation'},
+  HUM:{name:'Pokora',                       code:'HUM',items:[7,38,54], h:'crosscut'},
+  BED:{name:'Życzliwość – niezawodność',    code:'BED',items:[11,27,55],h:'self-trans'},
+  BEC:{name:'Życzliwość – troska',          code:'BEC',items:[25,47,57],h:'self-trans'},
+  UNT:{name:'Uniwersalizm – tolerancja',    code:'UNT',items:[14,34,57],h:'self-trans'},
+  UNC:{name:'Uniwersalizm – troska',        code:'UNC',items:[5,37,52], h:'self-trans'},
+  UNN:{name:'Uniwersalizm – przyroda',      code:'UNN',items:[8,21,45], h:'self-trans'},
+};
+const CM={'self-trans':'#2d6a4f','conservation':'#1d4e89','self-enh':'#8b1a1a','openness':'#b5872a','crosscut':'#7b4f8a'};
+const HOM=[
+  {k:'self-trans',  lbl:'PRZEKRACZANIE SIEBIE',cls:'st',ks:['BED','BEC','UNT','UNC','UNN']},
+  {k:'conservation',lbl:'ZACHOWAWCZOŚĆ',        cls:'co',ks:['COI','COR','TR','SES','SEP','FAC']},
+  {k:'self-enh',    lbl:'UMACNIANIE SIEBIE',    cls:'se',ks:['POR','POD','AC','HE']},
+  {k:'openness',    lbl:'OTWARTOŚĆ NA ZMIANY',  cls:'op',ks:['ST','SDA','SDT']},
+];
+const O19=['SDT','SDA','ST','HE','AC','POD','POR','FAC','SEP','SES','COR','COI','TR','HUM','BED','BEC','UNT','UNC','UNN'];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let ver='m';
+const ANS={};
+
+// ─────────────────────────────────────────────
+// TABS
+// ─────────────────────────────────────────────
+const TABS=['kwestionariusz','wyniki','klucz','interpretacja'];
+function goTab(name,btn){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.main-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+function goTabByName(name){
+  const idx=TABS.indexOf(name);
+  goTab(name,document.querySelectorAll('.main-tab')[idx]);
+}
+
+// ─────────────────────────────────────────────
+// BUILD TABLES
+// ─────────────────────────────────────────────
+function buildTables(qs){
+  ['tb1','tb2'].forEach(id=>document.getElementById(id).innerHTML='');
+  qs.forEach((txt,i)=>{
+    const qn=i+1;
+    const tbody=qn<=28?document.getElementById('tb1'):document.getElementById('tb2');
+    const tr=document.createElement('tr');
+    tr.id='row'+qn;
+    if(ANS[qn]!==undefined) tr.classList.add('answered');
+    const td=document.createElement('td');
+    td.textContent=qn+'. '+txt;
+    tr.appendChild(td);
+    for(let r=1;r<=6;r++){
+      const tc=document.createElement('td'); tc.className='rc';
+      const id='q'+qn+'v'+r;
+      const inp=document.createElement('input');
+      inp.type='radio'; inp.name='q'+qn; inp.id=id; inp.value=r;
+      if(ANS[qn]===r) inp.checked=true;
+      inp.addEventListener('change',()=>onAns(qn,r));
+      const lbl=document.createElement('label'); lbl.htmlFor=id;
+      tc.appendChild(inp); tc.appendChild(lbl); tr.appendChild(tc);
+    }
+    tbody.appendChild(tr);
+  });
+  updProg();
+}
+
+function setVer(v,btn){
+  ver=v;
+  document.getElementById('tm').style.display=v==='m'?'':'none';
+  document.getElementById('tf').style.display=v==='f'?'':'none';
+  document.querySelectorAll('.ver-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  buildTables(v==='m'?QM:QF);
+}
+
+// ─────────────────────────────────────────────
+// ANSWER HANDLER
+// ─────────────────────────────────────────────
+function onAns(qn,val){
+  ANS[qn]=val;
+  const row=document.getElementById('row'+qn);
+  if(row) row.classList.add('answered');
+  document.getElementById('imsg').style.display='none';
+  updProg();
+  if(countDone()===59) calcAndShow();
+}
+
+function countDone(){
+  let c=0; for(let i=1;i<=59;i++) if(ANS[i]!==undefined) c++; return c;
+}
+
+function updProg(){
+  const d=countDone(),t=59,p=(d/t)*100;
+  document.getElementById('pbar').style.width=p+'%';
+  document.getElementById('plbl').textContent='Odpowiedziano: '+d+' / '+t;
+  const b=document.getElementById('bsub');
+  b.textContent=d===t?'▶ Oblicz moje wyniki ('+t+'/'+t+')':'▶ Oblicz wyniki ('+d+'/'+t+' odpowiedzi)';
+  b.style.background=d===t?'#1f5a3f':'';
+}
+
+// ─────────────────────────────────────────────
+// SUBMIT
+// ─────────────────────────────────────────────
+function doSubmit(){
+  const d=countDone();
+  if(d<59){
+    document.getElementById('imsg').style.display='block';
+    for(let i=1;i<=59;i++){
+      if(ANS[i]===undefined){
+        const r=document.getElementById('row'+i);
+        if(r){r.scrollIntoView({behavior:'smooth',block:'center'});break;}
+      }
+    }
+    return;
+  }
+  calcAndShow();
+}
+
+// ─────────────────────────────────────────────
+// CALCULATE
+// ─────────────────────────────────────────────
+function calcAndShow(){
+  let sum=0; for(let i=1;i<=57;i++) sum+=(ANS[i]||0);
+  const gm=sum/57;
+  const raw={},cent={};
+  for(const[k,v] of Object.entries(SK)){
+    const m=v.items.reduce((s,i)=>s+(ANS[i]||0),0)/v.items.length;
+    raw[k]=m; cent[k]=m-gm;
+  }
+  document.getElementById('we').style.display='none';
+  document.getElementById('wc').style.display='block';
+  document.getElementById('gmd').textContent=gm.toFixed(2);
+  renderHO(raw,cent,gm);
+  render19(raw,cent);
+  renderRank(raw);
+  goTabByName('wyniki');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderHO(raw,cent,gm){
+  const g=document.getElementById('hog'); g.innerHTML='';
+  HOM.forEach(h=>{
+    const m=h.ks.map(k=>raw[k]).reduce((a,b)=>a+b,0)/h.ks.length;
+    const c=m-gm;
+    const d=document.createElement('div'); d.className='ho-card '+h.cls;
+    d.innerHTML='<div class="ho-nm">'+h.lbl+'</div><div class="ho-sc">'+m.toFixed(2)+'</div><div class="ho-ct">cent: '+(c>0?'+':'')+c.toFixed(2)+'</div>';
+    g.appendChild(d);
+  });
+}
+
+function render19(raw,cent){
+  const g=document.getElementById('rg'); g.innerHTML='';
+  O19.forEach(k=>{
+    const v=SK[k],s=raw[k],c=cent[k],p=((s-1)/5)*100,col=CM[v.h]||'#888';
+    const d=document.createElement('div'); d.className='v-card '+v.h;
+    d.innerHTML='<div class="vn">'+v.name+'</div><div class="vc">'+v.code+'</div>'+
+      '<div class="vb-w"><div class="vb" style="width:'+p+'%;background:'+col+'"></div></div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center">'+
+      '<span class="vs">'+s.toFixed(2)+'</span>'+
+      '<span style="font-size:11px;color:var(--rule)">cent: '+(c>0?'+':'')+c.toFixed(2)+'</span></div>'+
+      '<div style="font-size:10px;color:var(--light)">pyt. '+v.items.join(', ')+'</div>';
+    g.appendChild(d);
+  });
+}
+
+function renderRank(raw){
+  const l=document.getElementById('rl'); l.innerHTML='';
+  const sorted=Object.entries(raw).sort((a,b)=>b[1]-a[1]);
+  sorted.forEach(([k,sc],idx)=>{
+    const v=SK[k],rk=idx+1,col=CM[v.h]||'#888';
+    let cls='',sty='background:'+col;
+    if(rk===1){cls='rk1';sty=''}else if(rk===2){cls='rk2';sty=''}else if(rk===3){cls='rk3';sty=''}
+    const li=document.createElement('li');
+    li.innerHTML='<span class="rn '+cls+'" style="'+sty+'">'+rk+'</span>'+
+      '<span class="rank-name">'+v.name+' <span style="font-size:10px;color:var(--rule)">('+v.code+')</span></span>'+
+      '<span class="rank-score">'+sc.toFixed(2)+'</span>';
+    l.appendChild(li);
+  });
+}
+
+// INIT
+buildTables(QM);
+</script>
+</body>
+</html>
